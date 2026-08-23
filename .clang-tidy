@@ -1,0 +1,90 @@
+CheckOptions:
+  cppcoreguidelines-pro-type-member-init.IgnoreArrays: true
+  cppcoreguidelines-special-member-functions.AllowSoleDefaultDtor: true
+  misc-const-correctness.WarnPointersAsValues: true
+  misc-non-private-member-variables-in-classes.IgnoreClassesWithAllMemberVariablesBeingPublic: true
+Checks: >
+    *,
+    -abseil-*,
+    -altera-*,
+    -android-*,
+    -boost-*,
+    -bugprone-easily-swappable-parameters,
+    -bugprone-empty-catch,
+    -bugprone-throwing-static-initialization,
+    -cert-err58-cpp,
+    -clang-analyzer-alpha.*,
+    -clang-analyzer-debug.*,
+    -clang-analyzer-fuchsia.*,
+    -clang-analyzer-webkit.*,
+    -cppcoreguidelines-avoid-c-arrays,
+    -cppcoreguidelines-avoid-do-while,
+    -cppcoreguidelines-avoid-magic-numbers,
+    -cppcoreguidelines-avoid-non-const-global-variables,
+    -cppcoreguidelines-macro-to-enum,
+    -cppcoreguidelines-macro-usage,
+    -cppcoreguidelines-pro-bounds-array-to-pointer-decay,
+    -cppcoreguidelines-pro-bounds-constant-array-index,
+    -cppcoreguidelines-pro-bounds-pointer-arithmetic,
+    -cppcoreguidelines-pro-type-reinterpret-cast,
+    -cppcoreguidelines-pro-type-vararg,
+    -darwin-*,
+    -fuchsia-*,
+    -google-*,
+    -hicpp-avoid-c-arrays,
+    -hicpp-braces-around-statements,
+    -hicpp-member-init,
+    -hicpp-no-array-decay,
+    -hicpp-signed-bitwise,
+    -hicpp-special-member-functions,
+    -hicpp-use-auto,
+    -hicpp-vararg,
+    -linuxkernel-*,
+    -llvm-*,
+    -llvmlibc-*,
+    -misc-definitions-in-headers,
+    -misc-use-anonymous-namespace,
+    -modernize-avoid-bind,
+    -modernize-avoid-c-arrays,
+    -modernize-macro-to-enum,
+    -modernize-use-auto,
+    -modernize-use-constraints,
+    -modernize-use-designated-initializers,
+    -modernize-use-ranges,
+    -modernize-use-std-numbers,
+    -modernize-use-trailing-return-type,
+    -mpi-*,
+    -objc-*,
+    -openmp-*,
+    -performance-enum-size,
+    -readability-avoid-nested-conditional-operator,
+    -readability-braces-around-statements,
+    -readability-function-cognitive-complexity,
+    -readability-identifier-length,
+    -readability-magic-numbers,
+    -readability-use-concise-preprocessor-directives,
+    -zircon-*,
+HeaderFileExtensions: [h, hpp, cppm]
+HeaderFilterRegex: .*
+
+# ============================================================================
+# Ghi chu: vi sao tat 4 check tren so voi cau hinh cua ban goc
+# ============================================================================
+#
+# misc-use-anonymous-namespace
+#     Macro MTP_TEST sinh ra "static void ten()" va clang-tidy de nghi doi sang
+#     anonymous namespace. Khong lam duoc: macro phai ket thuc bang chu ky ham de
+#     nguoi dung viet than ham ngay sau do, nen no khong the mo mot namespace roi
+#     de do khong dong.
+#
+# bugprone-throwing-static-initialization
+#     Static registration idiom trong mtp_test.hpp: constructor cua bien static goi
+#     vector::push_back, ma push_back thi co the nem bad_alloc. Neu that su het bo
+#     nho luc khoi tao tinh thi binary test chet - chap nhan duoc.
+#
+# cppcoreguidelines-macro-to-enum / modernize-macro-to-enum
+#     MTP_VERSION_MAJOR/MINOR/PATCH BAT BUOC phai la macro thi moi kiem tra duoc
+#     bang #if o giai doan tien xu ly. Doi sang enum la mat dung tinh nang chinh.
+#
+# Co y GIU LAI bugprone-exception-escape: no se rat co gia tri o MTP-031, khi
+# destructor cua thread_pool phai khong duoc phep nem.
