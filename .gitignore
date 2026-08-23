@@ -1,0 +1,22 @@
+# Build
+build/
+out/
+cmake-build-*/
+compile_commands.json
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.user
+
+# Binaries / object files
+*.exe
+*.obj
+*.o
+*.a
+*.lib
+*.pdb
+*.ilk
+
+README.md
