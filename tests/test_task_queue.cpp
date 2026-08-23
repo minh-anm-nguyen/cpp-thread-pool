@@ -2,15 +2,15 @@
  * @file test_task_queue.cpp
  * @brief Test hang doi task an toan luong (ticket MTP-010).
  *
- * O ticket nay chua co thread nao, nen moi thu deu kiem tra duoc bang logic don luong.
- * Muc dich la chot dung phan "du lieu chia se" truoc khi them dong thoi vao MTP-011.
+ * Viet o thoi diem chua co thread nao. Tu MTP-011 pool da sinh worker that, nhung
+ * worker CHUA lay task ra khoi hang doi (viec do la cua MTP-012), nen cac test thao
+ * tac truc tiep vao hang doi o day van tat dinh. Khi MTP-012 xong thi cac test nay
+ * phai duoc viet lai bang API that (detach_task + wait).
  */
 
 #include <cstddef>
-#include <memory>
 #include <mutex>
 #include <queue>
-#include <string>
 #include <type_traits>
 #include <utility>
 #include <vector>
@@ -88,25 +88,29 @@ struct dem_thao_tac
     dem_thao_tac() = default;
     ~dem_thao_tac() = default;
 
-    dem_thao_tac(const dem_thao_tac&)
+    dem_thao_tac(const dem_thao_tac& khac)
     {
+        (void)khac;
         ++so_copy;
     }
 
-    dem_thao_tac(dem_thao_tac&&) noexcept
+    dem_thao_tac(dem_thao_tac&& khac) noexcept
     {
+        (void)khac;
         ++so_move;
     }
 
-    dem_thao_tac& operator=(const dem_thao_tac&)
+    dem_thao_tac& operator=(const dem_thao_tac& khac)
     {
-        ++so_copy;
+        if (this != &khac)
+            ++so_copy;
         return *this;
     }
 
-    dem_thao_tac& operator=(dem_thao_tac&&) noexcept
+    dem_thao_tac& operator=(dem_thao_tac&& khac) noexcept
     {
-        ++so_move;
+        if (this != &khac)
+            ++so_move;
         return *this;
     }
 };
@@ -142,14 +146,14 @@ static_assert(std::is_invocable_r_v<void, mtp::task_t>);
 MTP_TEST(pool_moi_tao_thi_hang_doi_rong)
 {
     // `const` co y: khoa duoc mot pool const chinh la thu ma `mutable` mang lai.
-    const mtp::thread_pool pool;
+    const mtp::thread_pool pool(1);
 
     MTP_CHECK_EQ(access::size(pool), std::size_t{0});
 }
 
 MTP_TEST(day_vao_thi_kich_thuoc_tang)
 {
-    mtp::thread_pool pool;
+    mtp::thread_pool pool(1);
 
     day_vao(pool, [] {});
     MTP_CHECK_EQ(access::size(pool), std::size_t{1});
@@ -161,7 +165,7 @@ MTP_TEST(day_vao_thi_kich_thuoc_tang)
 
 MTP_TEST(pop_task_tra_ve_dung_task_va_chay_duoc)
 {
-    mtp::thread_pool pool;
+    mtp::thread_pool pool(1);
 
     int dem = 0;
     day_vao(pool,
@@ -182,7 +186,7 @@ MTP_TEST(pop_task_tra_ve_dung_task_va_chay_duoc)
 
 MTP_TEST(hang_doi_giu_dung_thu_tu_fifo)
 {
-    mtp::thread_pool pool;
+    mtp::thread_pool pool(1);
 
     std::vector<int> thu_tu;
     for (int i = 0; i < 5; ++i)
@@ -208,7 +212,7 @@ MTP_TEST(hang_doi_giu_dung_thu_tu_fifo)
 
 MTP_TEST(pop_task_move_chu_khong_copy)
 {
-    mtp::thread_pool pool;
+    mtp::thread_pool pool(1);
 
     day_vao(pool,
         [theo_doi = dem_thao_tac{}]
@@ -232,7 +236,7 @@ MTP_TEST(pop_task_move_chu_khong_copy)
 
 MTP_TEST(mutex_khoa_va_mo_duoc_nhieu_lan)
 {
-    mtp::thread_pool pool;
+    mtp::thread_pool pool(1);
 
     for (int i = 0; i < 100; ++i)
     {
@@ -245,7 +249,7 @@ MTP_TEST(unique_lock_mo_khoa_som_duoc)
 {
     // std::scoped_lock chi khoa/mo theo scope. std::unique_lock mo duoc giua chung -
     // dung o MTP-012, khi worker phai nha khoa TRUOC khi chay task.
-    const mtp::thread_pool pool;
+    const mtp::thread_pool pool(1);
 
     std::unique_lock lock(access::mutex(pool));
     MTP_CHECK(lock.owns_lock());

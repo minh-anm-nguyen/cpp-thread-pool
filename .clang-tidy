@@ -24,6 +24,7 @@ Checks: >
     -cppcoreguidelines-macro-to-enum,
     -cppcoreguidelines-macro-usage,
     -cppcoreguidelines-pro-bounds-array-to-pointer-decay,
+    -cppcoreguidelines-pro-bounds-avoid-unchecked-container-access,
     -cppcoreguidelines-pro-bounds-constant-array-index,
     -cppcoreguidelines-pro-bounds-pointer-arithmetic,
     -cppcoreguidelines-pro-type-reinterpret-cast,
@@ -81,6 +82,11 @@ HeaderFilterRegex: .*
 #     Static registration idiom trong mtp_test.hpp: constructor cua bien static goi
 #     vector::push_back, ma push_back thi co the nem bad_alloc. Neu that su het bo
 #     nho luc khoi tao tinh thi binary test chet - chap nhan duoc.
+#
+# cppcoreguidelines-pro-bounds-avoid-unchecked-container-access
+#     Pool luu worker trong std::unique_ptr<std::thread[]>, ma kieu do KHONG co .at().
+#     Check nay de nghi "bounds-safe alternative" nhung o day khong ton tai cai nao.
+#     Chi so luon nam trong [0, thread_count) va do chinh vong lap sinh ra.
 #
 # cppcoreguidelines-macro-to-enum / modernize-macro-to-enum
 #     MTP_VERSION_MAJOR/MINOR/PATCH BAT BUOC phai la macro thi moi kiem tra duoc
