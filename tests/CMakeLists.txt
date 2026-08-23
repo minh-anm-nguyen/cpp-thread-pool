@@ -3,6 +3,7 @@
 # tung cai bang: ctest -R ten_test
 set(MTP_TEST_SOURCES
     test_smoke.cpp
+    test_task_queue.cpp
     test_version.cpp
 )
 
